@@ -130,6 +130,9 @@ export function ChatView({ workingMark = "mobius" }: { workingMark?: AgentWorkin
   const [submitted, setSubmitted] = React.useState<string[]>([])
   const [threadPath, setThreadPath] = React.useState<ThreadId[]>(["main"])
   const [sidebarOpen, setSidebarOpen] = React.useState(false)
+  React.useEffect(() => {
+    setSidebarOpen(window.matchMedia("(min-width: 768px)").matches)
+  }, [])
   const [selectedConversation, setSelectedConversation] = React.useState("inventory-dashboard")
   const activeThread = threadPath[threadPath.length - 1]
 
@@ -434,9 +437,10 @@ export function ChatView({ workingMark = "mobius" }: { workingMark?: AgentWorkin
             </MessageScrollerProvider>
           </div>
 
-          <footer className="relative z-10 shrink-0 border-t border-border bg-background px-4 py-3">
+          <footer className="relative z-10 shrink-0 bg-background px-4 pt-1 pb-4">
             <div className="mx-auto w-full max-w-[44rem]">
               <PromptInput
+                className="rounded-xl"
                 status={scene === "working" ? "streaming" : "ready"}
                 onSubmit={(value) => setSubmitted((messages) => [...messages, value])}
                 onStop={() => setScene("complete")}
@@ -710,7 +714,7 @@ function ConversationSidebarDemo({
   ]
 
   return (
-    <ConversationSidebar open={open} onOpenChange={onOpenChange}>
+    <ConversationSidebar layout="docked" open={open} onOpenChange={onOpenChange}>
       <ConversationSidebarToggle
         icon={<SwaguiMark size={22} />}
         hoverIcon={<PanelIcon />}
@@ -739,6 +743,7 @@ function ConversationSidebarDemo({
             {conversations.map((conversation) => (
               <ConversationSidebarItem
                 key={conversation.id}
+                compact
                 title={conversation.title}
                 status={conversation.status}
                 duration={conversation.duration}

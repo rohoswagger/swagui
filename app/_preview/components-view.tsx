@@ -99,6 +99,7 @@ import {
   TableRow,
 } from "@/registry/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/ui/tabs"
+import { ThreadComposer } from "@/registry/ui/thread-composer"
 import { Textarea } from "@/registry/ui/textarea"
 import { Toggle } from "@/registry/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/ui/toggle-group"
@@ -303,6 +304,8 @@ export function ComponentsView({ displayStyle }: { displayStyle: React.CSSProper
             <span className="brand-dot mr-1 inline-block size-1.5 rounded-full" /> Building
           </Badge>
         </Row>
+
+        <Row title="Thread composer"><ThreadComposerExample /></Row>
 
         <Row title="Input, textarea & label">
           <div className="w-56 space-y-1.5">
@@ -1041,5 +1044,16 @@ export function ComponentsView({ displayStyle }: { displayStyle: React.CSSProper
         </Row>
       </div>
     </TooltipProvider>
+  )
+}
+
+function ThreadComposerExample() {
+  const [draft, setDraft] = React.useState("")
+  const [sent, setSent] = React.useState("")
+  return (
+    <div className="w-full max-w-md">
+      <ThreadComposer value={draft} onValueChange={setDraft} onSend={(text) => { setSent(text); setDraft("") }} />
+      {sent && <p role="status" className="mt-2 text-sm text-muted-foreground">Sent: {sent}</p>}
+    </div>
   )
 }

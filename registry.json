@@ -706,7 +706,8 @@
         "https://swagui.rohoswagger.com/r/agent-working-mark.json",
         "https://swagui.rohoswagger.com/r/subagent.json",
         "https://swagui.rohoswagger.com/r/agent-workspace.json",
-        "https://swagui.rohoswagger.com/r/computer-frame.json"
+        "https://swagui.rohoswagger.com/r/computer-frame.json",
+        "https://swagui.rohoswagger.com/r/thread-composer.json"
       ]
     },
     {
@@ -1877,6 +1878,22 @@
         "https://swagui.rohoswagger.com/r/popover.json",
         "https://swagui.rohoswagger.com/r/tooltip.json",
         "https://swagui.rohoswagger.com/r/slider.json"
+      ]
+    },
+    {
+      "name": "thread-composer",
+      "type": "registry:ui",
+      "title": "Thread Composer",
+      "description": "A controlled text composer with attachment and toolbar slots for persistent chat threads.",
+      "registryDependencies": [
+        "https://swagui.rohoswagger.com/r/theme.json",
+        "https://swagui.rohoswagger.com/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/thread-composer.tsx",
+          "type": "registry:ui"
+        }
       ]
     },
     {

@@ -21,11 +21,13 @@ const STATUS_LABEL: Record<ConversationStatus, string> = {
 function ConversationSidebar({
   open,
   onOpenChange,
+  layout = "overlay",
   className,
   children,
   ...props
 }: React.ComponentPropsWithoutRef<"aside"> & {
   open: boolean
+  layout?: "overlay" | "docked"
   onOpenChange: (open: boolean) => void
 }) {
   const asideRef = React.useRef<HTMLElement>(null)
@@ -106,6 +108,7 @@ function ConversationSidebar({
       <aside
         ref={asideRef}
         data-slot="conversation-sidebar"
+        data-layout={layout}
         data-state={open ? "open" : "closed"}
         role={open && isMobile ? "dialog" : undefined}
         aria-modal={open && isMobile ? true : undefined}
@@ -116,6 +119,7 @@ function ConversationSidebar({
           "transition-transform duration-(--duration-base) ease-(--ease-swagui)",
           open && "translate-x-0",
           "md:relative md:inset-auto md:z-40 md:w-11 md:translate-x-0 md:overflow-visible",
+          layout === "docked" && open && "md:w-64 md:shrink-0",
           className
         )}
         {...props}
@@ -126,7 +130,8 @@ function ConversationSidebar({
             "h-full w-full overflow-hidden border-r border-sidebar-border bg-sidebar shadow-(--shadow-raised)",
             "transition-[width,box-shadow] duration-(--duration-base) ease-(--ease-swagui)",
             "md:absolute md:inset-y-0 md:left-0 md:w-11 md:shadow-none",
-            open && "md:w-64 md:shadow-(--shadow-raised)"
+            open && "md:w-64",
+            open && layout === "overlay" && "md:shadow-(--shadow-raised)"
           )}
         >
           <div className="group-data-[state=closed]/conversation-sidebar:w-11 flex h-full w-full flex-col py-2 pr-2 pl-1.5 md:w-64">
@@ -308,6 +313,7 @@ function ConversationSidebarList({ className, ...props }: React.ComponentProps<"
 function ConversationSidebarItem({
   className,
   title,
+  compact = false,
   status,
   duration = 0,
   active = false,
@@ -315,7 +321,8 @@ function ConversationSidebarItem({
   ...props
 }: Omit<React.ComponentProps<"button">, "title"> & {
   title: React.ReactNode
-  status: ConversationStatus
+  compact?: boolean
+  status?: ConversationStatus
   duration?: number
   active?: boolean
   workingMark?: AgentWorkingMarkVariant
@@ -324,7 +331,7 @@ function ConversationSidebarItem({
 
   React.useEffect(() => {
     setElapsed(duration)
-    if (status !== "working") return
+    if (compact || status !== "working") return
 
     const started = Date.now()
     const id = window.setInterval(() => {
@@ -332,7 +339,7 @@ function ConversationSidebarItem({
     }, 1000)
 
     return () => window.clearInterval(id)
-  }, [duration, status])
+  }, [compact, duration, status])
 
   return (
     <div role="listitem" className="min-w-0">
@@ -345,22 +352,23 @@ function ConversationSidebarItem({
         className={cn(
           "group/item flex w-full min-w-0 flex-col gap-0.5 rounded-md px-2 py-1.5 text-left outline-none",
           "transition-colors duration-(--duration-fast) ease-(--ease-swagui) hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring/60",
+          compact && "flex-row items-center gap-2",
           active && "bg-sidebar-accent text-sidebar-accent-foreground",
           className
         )}
         {...props}
       >
         <span className="w-full truncate text-[13px] leading-[16px] font-medium">{title}</span>
-        <span className="flex h-4 w-full items-center gap-1.5 text-[11px] leading-[14px] text-sidebar-foreground/60">
+        {status && <span className={cn("flex h-4 w-full items-center gap-1.5 text-[11px] leading-[14px] text-sidebar-foreground/60", compact && "w-auto shrink-0")}>
           <ConversationSidebarStateMark status={status} workingMark={workingMark} />
-          <span>{STATUS_LABEL[status]}</span>
-          {duration > 0 || status === "working" ? (
+          <span className={compact ? "sr-only" : undefined}>{STATUS_LABEL[status]}</span>
+          {!compact && (duration > 0 || status === "working") ? (
             <>
               <span aria-hidden>·</span>
               <span className="font-mono tabular-nums">{formatDuration(elapsed)}</span>
             </>
           ) : null}
-        </span>
+        </span>}
       </button>
     </div>
   )
