@@ -29,6 +29,7 @@ import {
   AgentWorkingMark,
 } from "@/registry/ui/agent-working-mark"
 import { ChatHeader, ChatHeaderBreadcrumb } from "@/registry/ui/chat-header"
+import { ThreadComposer } from "@/registry/ui/thread-composer"
 import { PromptInputContextIndicator, PromptInputModelSelect } from "@/registry/ui/prompt-input"
 import { Response, ResponseContent, ResponseUsage } from "@/registry/ui/response"
 import { Subagent, Subagents } from "@/registry/ui/subagent"
@@ -79,7 +80,7 @@ describe("agent component contracts", () => {
     const agentNames = new Set([
       "attachment", "bubble", "message-scroller", "message", "source",
       "reasoning", "response", "approval", "request", "input-request",
-      "prompt-input", "selection-actions", "tool-call", "tasks", "artifact",
+      "prompt-input", "thread-composer", "selection-actions", "tool-call", "tasks", "artifact",
       "chat-header", "conversation-sidebar", "agent-working-mark", "subagent",
       "agent-workspace", "computer-frame",
     ])
@@ -96,6 +97,17 @@ describe("agent component contracts", () => {
     expect(JSON.stringify(dependencyNames("agent").sort())).toBe(JSON.stringify([...agentNames].sort()))
     expect(JSON.stringify(dependencyNames("all").filter((name) => !["core", "agent"].includes(name)).sort())).toBe(JSON.stringify(expectedBlocks))
     expect(dependencyNames("all")).not.toContain("all")
+  })
+
+  test("thread composer preserves a controlled draft while a request is pending", () => {
+    const html = renderToStaticMarkup(
+      <ThreadComposer busy value="Review these cases" onSend={() => {}} onValueChange={() => {}} tools={<button type="button">Attach</button>} />
+    )
+    expect(html).toContain("Review these cases")
+    expect(html).toContain('aria-busy="true"')
+    expect(html).toContain("readOnly")
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/)
+    expect(html).toContain("Attach")
   })
 
   test("request shell is shared by approvals and input requests", () => {
